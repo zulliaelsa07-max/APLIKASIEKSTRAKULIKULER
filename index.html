@@ -1,0 +1,749 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>EskulConnect - Manajemen Ekstrakurikuler</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #f1f5f9; /* slate-100 */
+        }
+        .sidebar-link {
+            display: flex;
+            align-items: center;
+            padding: 0.75rem 1rem;
+            border-radius: 0.5rem;
+            transition: background-color 0.2s, color 0.2s;
+            color: #d1d5db; /* gray-400 */
+        }
+        .sidebar-link:hover, .sidebar-link.active {
+            background-color: #4f46e5; /* indigo-600 */
+            color: white;
+        }
+        .sidebar-link svg {
+            margin-right: 0.75rem;
+        }
+        /* Custom scrollbar */
+        ::-webkit-scrollbar {
+            width: 8px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #f1f1f1;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #888;
+            border-radius: 4px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #555;
+        }
+        .modal-backdrop {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background-color: rgba(0,0,0,0.5);
+            z-index: 50;
+        }
+        .modal-content {
+            position: fixed;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            z-index: 60;
+        }
+    </style>
+</head>
+<body>
+
+    <!-- Halaman Login -->
+    <div id="login-page" class="flex items-center justify-center min-h-screen bg-gray-100">
+        <div class="w-full max-w-md p-8 space-y-8 bg-white rounded-lg shadow-lg">
+            <div class="text-center">
+                <div class="flex items-center justify-center mb-4">
+                    <svg xmlns="http://www.w3.org/2000/svg" width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="text-indigo-600"><path d="M12.22 2h-.44a2 2 0 0 0-2 2v.18a2 2 0 0 1-1 1.73l-.43.25a2 2 0 0 1-2 0l-.15-.08a2 2 0 0 0-2.73.73l-.22.38a2 2 0 0 0 .73 2.73l.15.1a2 2 0 0 1 0 2l-.15.08a2 2 0 0 0-.73 2.73l.22.38a2 2 0 0 0 2.73.73l.15-.08a2 2 0 0 1 2 0l.43.25a2 2 0 0 1 1 1.73V20a2 2 0 0 0 2 2h.44a2 2 0 0 0 2-2v-.18a2 2 0 0 1 1-1.73l.43-.25a2 2 0 0 1 2 0l.15.08a2 2 0 0 0 2.73-.73l.22-.38a2 2 0 0 0-.73-2.73l-.15-.08a2 2 0 0 1 0-2l.15-.08a2 2 0 0 0 .73-2.73l-.22-.38a2 2 0 0 0-2.73-.73l-.15.08a2 2 0 0 1-2 0l-.43-.25a2 2 0 0 1-1-1.73V4a2 2 0 0 0-2-2z"></path><circle cx="12" cy="12" r="3"></circle></svg>
+                    <h1 class="ml-2 text-3xl font-bold text-gray-800">EskulConnect</h1>
+                </div>
+                <p class="text-gray-500">Sistem Manajemen Ekstrakurikuler Terpadu</p>
+            </div>
+            <div class="space-y-4">
+                <div>
+                    <label for="username" class="text-sm font-medium text-gray-700">Username</label>
+                    <input type="text" id="username" class="w-full px-4 py-2 mt-1 border border-gray-300 rounded-md focus:ring-indigo-500 focus:border-indigo-500" placeholder="Masukkan username Anda">
+                </div>
+                <div>
+                    <label for="password" class="text-sm font-medium text-gray-700">Password</label>
+                    <input type="password" id="password" class="w-full px-4 py-2 mt-1 border border-gray-300 rounded-md focus:ring-indigo-500 focus:border-indigo-500" placeholder="Masukkan password">
+                </div>
+                <div>
+                    <label for="role-selector" class="text-sm font-medium text-gray-700">Login Sebagai</label>
+                    <select id="role-selector" class="w-full px-4 py-2 mt-1 bg-white border border-gray-300 rounded-md focus:ring-indigo-500 focus:border-indigo-500">
+                        <option value="siswa">Siswa</option>
+                        <option value="pembina">Pembina</option>
+                        <option value="admin">Admin</option>
+                    </select>
+                </div>
+                <button id="login-btn" class="w-full px-4 py-2 font-semibold text-white bg-indigo-600 rounded-md hover:bg-indigo-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500">
+                    Masuk
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Konten Aplikasi Utama -->
+    <div id="app-container" class="hidden">
+        <div class="flex h-screen bg-gray-100">
+            <!-- Sidebar -->
+            <aside class="w-64 bg-gray-800 text-white flex flex-col">
+                <div class="h-16 flex items-center justify-center border-b border-gray-700">
+                     <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="text-indigo-400"><path d="M12.22 2h-.44a2 2 0 0 0-2 2v.18a2 2 0 0 1-1 1.73l-.43.25a2 2 0 0 1-2 0l-.15-.08a2 2 0 0 0-2.73.73l-.22.38a2 2 0 0 0 .73 2.73l.15.1a2 2 0 0 1 0 2l-.15.08a2 2 0 0 0-.73 2.73l.22.38a2 2 0 0 0 2.73.73l.15-.08a2 2 0 0 1 2 0l.43.25a2 2 0 0 1 1 1.73V20a2 2 0 0 0 2 2h.44a2 2 0 0 0 2-2v-.18a2 2 0 0 1 1-1.73l.43-.25a2 2 0 0 1 2 0l.15.08a2 2 0 0 0 2.73-.73l.22-.38a2 2 0 0 0-.73-2.73l-.15-.08a2 2 0 0 1 0-2l.15-.08a2 2 0 0 0 .73-2.73l-.22-.38a2 2 0 0 0-2.73-.73l-.15.08a2 2 0 0 1-2 0l-.43-.25a2 2 0 0 1-1-1.73V4a2 2 0 0 0-2-2z"></path><circle cx="12" cy="12" r="3"></circle></svg>
+                    <span class="ml-2 text-xl font-bold">EskulConnect</span>
+                </div>
+                <nav class="flex-1 p-4 space-y-2">
+                    <!-- Menu akan di-generate oleh JS -->
+                </nav>
+                <div class="p-4 border-t border-gray-700">
+                    <div class="flex items-center">
+                        <img src="https://placehold.co/40x40/EFEFEF/333333?text=U" alt="User" class="rounded-full">
+                        <div class="ml-3">
+                            <p id="user-name" class="font-semibold">Nama Pengguna</p>
+                            <p id="user-role" class="text-sm text-gray-400">Peran</p>
+                        </div>
+                    </div>
+                    <button id="logout-btn" class="w-full mt-4 sidebar-link hover:bg-red-600">
+                        <i data-lucide="log-out"></i>
+                        <span>Keluar</span>
+                    </button>
+                </div>
+            </aside>
+
+            <!-- Konten Utama -->
+            <main class="flex-1 flex flex-col overflow-hidden">
+                <header class="h-16 bg-white border-b border-gray-200 flex items-center justify-between px-6">
+                    <h1 id="page-title" class="text-xl font-semibold text-gray-800">Dasbor</h1>
+                    <div class="flex items-center space-x-4">
+                        <i data-lucide="bell" class="text-gray-500 cursor-pointer hover:text-gray-700"></i>
+                        <i data-lucide="help-circle" class="text-gray-500 cursor-pointer hover:text-gray-700"></i>
+                    </div>
+                </header>
+                <div class="flex-1 overflow-y-auto p-6">
+                    <!-- Konten Halaman akan di-render di sini -->
+                </div>
+            </main>
+        </div>
+    </div>
+    
+    <!-- Modal -->
+    <div id="modal" class="hidden modal-backdrop">
+      <div class="modal-content bg-white w-11/12 md:max-w-md mx-auto rounded-lg shadow-lg z-50 overflow-y-auto">
+        <div class="py-4 text-left px-6">
+          <div class="flex justify-between items-center pb-3">
+            <p id="modal-title" class="text-2xl font-bold">Judul Modal</p>
+            <div id="modal-close" class="cursor-pointer z-50">
+                <svg class="fill-current text-black" xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 18 18"><path d="M14.53 4.53l-1.06-1.06L9 7.94 4.53 3.47 3.47 4.53 7.94 9l-4.47 4.47 1.06 1.06L9 10.06l4.47 4.47 1.06-1.06L10.06 9z"></path></svg>
+            </div>
+          </div>
+          <div id="modal-body">
+            <!-- Isi modal akan di-generate oleh JS -->
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <script>
+        // Data Mockup
+        const dataEskul = [
+            { id: 1, nama: 'Basket', pembina: 'Budi Santoso', lokasi: 'Lapangan Basket', jadwal: 'Selasa & Kamis, 15:30', kuota: 20, terdaftar: 18, deskripsi: 'Mengembangkan bakat bermain bola basket, kerjasama tim, dan sportivitas.', img: 'https://placehold.co/600x400/7c3aed/ffffff?text=Basket' },
+            { id: 2, nama: 'Voli', pembina: 'Citra Lestari', lokasi: 'Lapangan Voli', jadwal: 'Rabu & Jumat, 15:30', kuota: 24, terdaftar: 22, deskripsi: 'Belajar teknik dasar dan lanjutan bola voli dalam suasana yang menyenangkan.', img: 'https://placehold.co/600x400/2563eb/ffffff?text=Voli' },
+            { id: 3, nama: 'Paskibra', pembina: 'Agus Wijaya', lokasi: 'Lapangan Utama', jadwal: 'Sabtu, 08:00', kuota: 50, terdaftar: 45, deskripsi: 'Membentuk kedisiplinan, jiwa kepemimpinan, dan cinta tanah air.', img: 'https://placehold.co/600x400/dc2626/ffffff?text=Paskibra' },
+            { id: 4, nama: 'Pramuka', pembina: 'Dewi Anggraini', lokasi: 'Bumi Perkemahan Sekolah', jadwal: 'Jumat, 14:00', kuota: 100, terdaftar: 88, deskripsi: 'Kegiatan kepanduan yang mendidik kemandirian dan keterampilan bertahan hidup.', img: 'https://placehold.co/600x400/d97706/ffffff?text=Pramuka' },
+            { id: 5, nama: 'Modern Dance', pembina: 'Rina Melati', lokasi: 'Aula Seni', jadwal: 'Senin, 15:30', kuota: 25, terdaftar: 25, deskripsi: 'Ekspresikan diri melalui gerakan tari modern yang energik dan kreatif.', img: 'https://placehold.co/600x400/db2777/ffffff?text=Dance' },
+            { id: 6, nama: 'Futsal', pembina: 'Doni Firmansyah', lokasi: 'Lapangan Futsal', jadwal: 'Rabu & Jumat, 16:00', kuota: 30, terdaftar: 29, deskripsi: 'Untuk para penggemar sepak bola mini, fokus pada teknik dan kerjasama tim.', img: 'https://placehold.co/600x400/16a34a/ffffff?text=Futsal' },
+            { id: 7, nama: 'Pencak Silat', pembina: 'Hendra Setiawan', lokasi: 'Dojo Sekolah', jadwal: 'Kamis, 16:00', kuota: 30, terdaftar: 20, deskripsi: 'Mempelajari seni bela diri asli Indonesia untuk pertahanan diri dan prestasi.', img: 'https://placehold.co/600x400/334155/ffffff?text=Silat' },
+            { id: 8, nama: 'Badminton', pembina: 'Eko Prasetyo', lokasi: 'GOR Sekolah', jadwal: 'Selasa & Kamis, 16:00', kuota: 24, terdaftar: 24, deskripsi: 'Mengasah kemampuan bulu tangkis, dari pukulan dasar hingga strategi permainan.', img: 'https://placehold.co/600x400/0891b2/ffffff?text=Badminton' },
+            { id: 9, nama: 'English Club', pembina: 'Sarah Johnson', lokasi: 'Ruang Bahasa', jadwal: 'Rabu, 15:00', kuota: 40, terdaftar: 35, deskripsi: 'Meningkatkan kemampuan berbahasa Inggris melalui diskusi, debat, dan permainan.', img: 'https://placehold.co/600x400/4338ca/ffffff?text=English' },
+            { id: 10, nama: 'PMR', pembina: 'Dr. Anisa Fitri', lokasi: 'Ruang UKS', jadwal: 'Jumat, 14:30', kuota: 30, terdaftar: 28, deskripsi: 'Palang Merah Remaja, belajar tentang pertolongan pertama dan kesehatan.', img: 'https://placehold.co/600x400/c2410c/ffffff?text=PMR' },
+        ];
+        
+        const dataSiswa = [
+            { id: 1, nis: '101', nama: 'Ahmad Fauzi', kelas: 'XI IPA 1', eskul: [1, 6] },
+            { id: 2, nis: '102', nama: 'Bunga Citra', kelas: 'X IPS 2', eskul: [5] },
+            { id: 3, nis: '103', nama: 'Candra Wijaya', kelas: 'XII Bahasa', eskul: [3, 4] },
+            { id: 4, nis: '104', nama: 'Diana Sari', kelas: 'XI IPA 3', eskul: [10] },
+        ];
+
+        const dataPembina = [
+            { id: 1, nama: 'Budi Santoso', kontak: '081234567890', eskul: 'Basket' },
+            { id: 2, nama: 'Citra Lestari', kontak: '081234567891', eskul: 'Voli' },
+            { id: 3, nama: 'Agus Wijaya', kontak: '081234567892', eskul: 'Paskibra' },
+        ];
+
+        const dataPengumuman = [
+            { id: 1, judul: 'Pendaftaran Eskul Tahun Ajaran Baru Dibuka!', isi: 'Pendaftaran untuk semua ekstrakurikuler akan dibuka mulai tanggal 1 Agustus hingga 15 Agustus. Segera daftarkan dirimu!', tanggal: '2025-07-28', oleh: 'Admin' },
+            { id: 2, judul: 'Jadwal Latihan Basket Minggu Ini', isi: 'Latihan basket hari Kamis ditiadakan dan diganti menjadi hari Sabtu pagi jam 08:00 di lokasi yang sama. Harap maklum.', tanggal: '2025-08-02', oleh: 'Budi Santoso (Pembina Basket)' },
+        ];
+
+        // Variabel Global
+        let currentUser = null;
+        let currentPage = '';
+
+        // Elemen DOM
+        const loginPage = document.getElementById('login-page');
+        const appContainer = document.getElementById('app-container');
+        const roleSelector = document.getElementById('role-selector');
+        const loginBtn = document.getElementById('login-btn');
+        const logoutBtn = document.getElementById('logout-btn');
+        const sidebarNav = document.querySelector('aside nav');
+        const pageTitle = document.getElementById('page-title');
+        const mainContent = document.querySelector('main > div');
+        const userNameDisplay = document.getElementById('user-name');
+        const userRoleDisplay = document.getElementById('user-role');
+        const modal = document.getElementById('modal');
+        const modalTitle = document.getElementById('modal-title');
+        const modalBody = document.getElementById('modal-body');
+        const modalClose = document.getElementById('modal-close');
+
+        // Menu Sidebar berdasarkan Peran
+        const menuConfig = {
+            admin: [
+                { id: 'dasbor', label: 'Dasbor', icon: 'layout-dashboard' },
+                { id: 'data-eskul', label: 'Kelola Eskul', icon: 'award' },
+                { id: 'data-siswa', label: 'Data Siswa', icon: 'users' },
+                { id: 'data-pembina', label: 'Data Pembina', icon: 'user-check' },
+                { id: 'pendaftaran', label: 'Pendaftaran', icon: 'clipboard-list' },
+                { id: 'pengumuman', label: 'Pengumuman', icon: 'megaphone' },
+                { id: 'laporan', label: 'Laporan', icon: 'file-text' },
+            ],
+            pembina: [
+                { id: 'dasbor-pembina', label: 'Dasbor Eskul', icon: 'layout-dashboard' },
+                { id: 'absensi', label: 'Absensi Digital', icon: 'check-square' },
+                { id: 'prestasi', label: 'Catat Prestasi', icon: 'trophy' },
+                { id: 'jadwal', label: 'Jadwal & Agenda', icon: 'calendar' },
+                { id: 'anggota', label: 'Anggota Eskul', icon: 'users' },
+                { id: 'pengumuman-pembina', label: 'Buat Pengumuman', icon: 'megaphone' },
+            ],
+            siswa: [
+                { id: 'dasbor-siswa', label: 'Dasbor Saya', icon: 'user' },
+                { id: 'info-eskul', label: 'Info & Pendaftaran', icon: 'search' },
+                { id: 'eskul-saya', label: 'Eskul Saya', icon: 'star' },
+                { id: 'pengumuman-siswa', label: 'Pengumuman', icon: 'bell' },
+            ]
+        };
+
+        // Fungsi-fungsi Tampilan (Render)
+        const renderSidebar = (role) => {
+            sidebarNav.innerHTML = '';
+            menuConfig[role].forEach(item => {
+                const link = document.createElement('a');
+                link.href = '#';
+                link.id = `nav-${item.id}`;
+                link.className = 'sidebar-link';
+                link.innerHTML = `<i data-lucide="${item.icon}"></i><span>${item.label}</span>`;
+                link.onclick = (e) => {
+                    e.preventDefault();
+                    switchPage(item.id);
+                };
+                sidebarNav.appendChild(link);
+            });
+            lucide.createIcons();
+        };
+
+        const renderPage = (pageId) => {
+            mainContent.innerHTML = '';
+            pageTitle.textContent = menuConfig[currentUser.role].find(p => p.id === pageId).label;
+            
+            document.querySelectorAll('.sidebar-link').forEach(l => l.classList.remove('active'));
+            document.getElementById(`nav-${pageId}`).classList.add('active');
+
+            // Konten halaman dinamis
+            switch(pageId) {
+                // Halaman Admin
+                case 'dasbor': mainContent.innerHTML = renderDasborAdmin(); break;
+                case 'data-eskul': mainContent.innerHTML = renderDataEskulAdmin(); break;
+                case 'data-siswa': mainContent.innerHTML = renderDataSiswaAdmin(); break;
+                case 'data-pembina': mainContent.innerHTML = renderDataPembinaAdmin(); break;
+                case 'pengumuman': mainContent.innerHTML = renderPengumuman(); break;
+                // Halaman Siswa
+                case 'info-eskul': mainContent.innerHTML = renderInfoEskulSiswa(); break;
+                case 'eskul-saya': mainContent.innerHTML = renderEskulSaya(); break;
+                case 'dasbor-siswa': mainContent.innerHTML = renderDasborSiswa(); break;
+                case 'pengumuman-siswa': mainContent.innerHTML = renderPengumuman(true); break;
+                 // Halaman Pembina
+                case 'dasbor-pembina': mainContent.innerHTML = renderDasborPembina(); break;
+                case 'absensi': mainContent.innerHTML = renderAbsensiPembina(); break;
+
+                default: mainContent.innerHTML = `<div class="bg-white p-6 rounded-lg shadow">Konten untuk <strong>${pageId}</strong> belum dibuat.</div>`;
+            }
+            lucide.createIcons();
+            addPageEventListeners();
+        };
+
+        // KONTEN HALAMAN ADMIN
+        const renderDasborAdmin = () => `
+            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
+                <div class="bg-white p-6 rounded-lg shadow flex items-center">
+                    <div class="p-3 bg-blue-100 rounded-full"><i data-lucide="award" class="text-blue-600"></i></div>
+                    <div class="ml-4">
+                        <p class="text-gray-500">Total Eskul</p>
+                        <p class="text-2xl font-bold">${dataEskul.length}</p>
+                    </div>
+                </div>
+                <div class="bg-white p-6 rounded-lg shadow flex items-center">
+                    <div class="p-3 bg-green-100 rounded-full"><i data-lucide="users" class="text-green-600"></i></div>
+                    <div class="ml-4">
+                        <p class="text-gray-500">Total Siswa</p>
+                        <p class="text-2xl font-bold">${dataSiswa.length}</p>
+                    </div>
+                </div>
+                <div class="bg-white p-6 rounded-lg shadow flex items-center">
+                    <div class="p-3 bg-indigo-100 rounded-full"><i data-lucide="user-check" class="text-indigo-600"></i></div>
+                    <div class="ml-4">
+                        <p class="text-gray-500">Total Pembina</p>
+                        <p class="text-2xl font-bold">${dataPembina.length}</p>
+                    </div>
+                </div>
+                <div class="bg-white p-6 rounded-lg shadow flex items-center">
+                    <div class="p-3 bg-yellow-100 rounded-full"><i data-lucide="clipboard-list" class="text-yellow-600"></i></div>
+                    <div class="ml-4">
+                        <p class="text-gray-500">Siswa Terdaftar</p>
+                        <p class="text-2xl font-bold">${dataSiswa.reduce((acc, s) => acc + s.eskul.length, 0)}</p>
+                    </div>
+                </div>
+            </div>
+            <div class="mt-8 bg-white p-6 rounded-lg shadow">
+                <h2 class="text-xl font-semibold mb-4">Pengumuman Terbaru</h2>
+                ${renderPengumuman(true, 3)}
+            </div>
+        `;
+
+        const renderDataEskulAdmin = () => `
+            <div class="bg-white p-6 rounded-lg shadow">
+                <div class="flex justify-between items-center mb-4">
+                    <h2 class="text-xl font-semibold">Manajemen Data Ekstrakurikuler</h2>
+                    <button class="bg-indigo-600 text-white px-4 py-2 rounded-md hover:bg-indigo-700 flex items-center">
+                        <i data-lucide="plus" class="mr-2"></i> Tambah Eskul
+                    </button>
+                </div>
+                <div class="overflow-x-auto">
+                    <table class="w-full text-left">
+                        <thead class="bg-gray-50">
+                            <tr>
+                                <th class="p-3 font-medium">Nama Eskul</th>
+                                <th class="p-3 font-medium">Pembina</th>
+                                <th class="p-3 font-medium">Lokasi</th>
+                                <th class="p-3 font-medium">Jadwal</th>
+                                <th class="p-3 font-medium">Kuota</th>
+                                <th class="p-3 font-medium">Aksi</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            ${dataEskul.map(e => `
+                                <tr class="border-b">
+                                    <td class="p-3">${e.nama}</td>
+                                    <td class="p-3">${e.pembina}</td>
+                                    <td class="p-3">${e.lokasi}</td>
+                                    <td class="p-3">${e.jadwal}</td>
+                                    <td class="p-3">${e.terdaftar}/${e.kuota}</td>
+                                    <td class="p-3">
+                                        <button class="text-blue-500 hover:text-blue-700 mr-2"><i data-lucide="edit"></i></button>
+                                        <button class="text-red-500 hover:text-red-700"><i data-lucide="trash-2"></i></button>
+                                    </td>
+                                </tr>
+                            `).join('')}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        `;
+        
+        const renderDataSiswaAdmin = () => `
+            <div class="bg-white p-6 rounded-lg shadow">
+                 <div class="flex justify-between items-center mb-4">
+                    <h2 class="text-xl font-semibold">Manajemen Data Siswa</h2>
+                    <button class="bg-indigo-600 text-white px-4 py-2 rounded-md hover:bg-indigo-700 flex items-center">
+                        <i data-lucide="plus" class="mr-2"></i> Tambah Siswa
+                    </button>
+                </div>
+                <div class="overflow-x-auto">
+                    <table class="w-full text-left">
+                        <thead class="bg-gray-50">
+                            <tr>
+                                <th class="p-3 font-medium">NIS</th>
+                                <th class="p-3 font-medium">Nama Siswa</th>
+                                <th class="p-3 font-medium">Kelas</th>
+                                <th class="p-3 font-medium">Eskul Diikuti</th>
+                                <th class="p-3 font-medium">Aksi</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            ${dataSiswa.map(s => `
+                                <tr class="border-b">
+                                    <td class="p-3">${s.nis}</td>
+                                    <td class="p-3">${s.nama}</td>
+                                    <td class="p-3">${s.kelas}</td>
+                                    <td class="p-3">${s.eskul.map(id => dataEskul.find(e => e.id === id).nama).join(', ')}</td>
+                                    <td class="p-3">
+                                        <button class="text-blue-500 hover:text-blue-700 mr-2"><i data-lucide="edit"></i></button>
+                                        <button class="text-red-500 hover:text-red-700"><i data-lucide="trash-2"></i></button>
+                                    </td>
+                                </tr>
+                            `).join('')}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        `;
+
+        const renderDataPembinaAdmin = () => `
+            <div class="bg-white p-6 rounded-lg shadow">
+                 <div class="flex justify-between items-center mb-4">
+                    <h2 class="text-xl font-semibold">Manajemen Data Pembina</h2>
+                    <button class="bg-indigo-600 text-white px-4 py-2 rounded-md hover:bg-indigo-700 flex items-center">
+                        <i data-lucide="plus" class="mr-2"></i> Tambah Pembina
+                    </button>
+                </div>
+                <div class="overflow-x-auto">
+                    <table class="w-full text-left">
+                        <thead class="bg-gray-50">
+                            <tr>
+                                <th class="p-3 font-medium">Nama Pembina</th>
+                                <th class="p-3 font-medium">Kontak</th>
+                                <th class="p-3 font-medium">Eskul Dibina</th>
+                                <th class="p-3 font-medium">Aksi</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            ${dataPembina.map(p => `
+                                <tr class="border-b">
+                                    <td class="p-3">${p.nama}</td>
+                                    <td class="p-3">${p.kontak}</td>
+                                    <td class="p-3">${p.eskul}</td>
+                                    <td class="p-3">
+                                        <button class="text-blue-500 hover:text-blue-700 mr-2"><i data-lucide="edit"></i></button>
+                                        <button class="text-red-500 hover:text-red-700"><i data-lucide="trash-2"></i></button>
+                                    </td>
+                                </tr>
+                            `).join('')}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        `;
+
+        const renderPengumuman = (isReadonly = false, limit = 0) => {
+            const announcements = limit > 0 ? [...dataPengumuman].reverse().slice(0, limit) : [...dataPengumuman].reverse();
+            let formHtml = '';
+            if (!isReadonly) {
+                formHtml = `
+                    <div class="mb-6 p-4 border rounded-lg">
+                        <h3 class="font-semibold text-lg mb-2">Buat Pengumuman Baru</h3>
+                        <input type="text" placeholder="Judul Pengumuman" class="w-full p-2 border rounded mb-2">
+                        <textarea placeholder="Isi Pengumuman" class="w-full p-2 border rounded mb-2" rows="4"></textarea>
+                        <button class="bg-green-500 text-white px-4 py-2 rounded hover:bg-green-600">Kirim</button>
+                    </div>
+                `;
+            }
+
+            return `
+                <div class="bg-white p-6 rounded-lg shadow">
+                    ${formHtml}
+                    <h2 class="text-xl font-semibold mb-4">Daftar Pengumuman</h2>
+                    <div class="space-y-4">
+                    ${announcements.map(p => `
+                        <div class="border rounded-lg p-4">
+                            <div class="flex justify-between items-start">
+                                <div>
+                                    <h3 class="font-bold text-lg">${p.judul}</h3>
+                                    <p class="text-sm text-gray-500">Oleh: ${p.oleh} - ${p.tanggal}</p>
+                                </div>
+                                ${!isReadonly ? `<div class="flex space-x-2">
+                                    <button class="text-blue-500 hover:text-blue-700"><i data-lucide="edit"></i></button>
+                                    <button class="text-red-500 hover:text-red-700"><i data-lucide="trash-2"></i></button>
+                                </div>` : ''}
+                            </div>
+                            <p class="mt-2 text-gray-700">${p.isi}</p>
+                        </div>
+                    `).join('')}
+                    </div>
+                </div>
+            `;
+        };
+
+        // KONTEN HALAMAN SISWA
+        const renderDasborSiswa = () => {
+             const eskulDiikuti = dataSiswa.find(s => s.id === currentUser.id).eskul.map(id => dataEskul.find(e => e.id === id));
+             return `
+                <div class="bg-white p-6 rounded-lg shadow mb-6">
+                    <h2 class="text-2xl font-bold">Selamat Datang, ${currentUser.nama}!</h2>
+                    <p class="text-gray-600">Ini adalah ringkasan aktivitas ekstrakurikuler kamu.</p>
+                </div>
+                <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+                    <div class="bg-white p-6 rounded-lg shadow text-center">
+                        <p class="text-4xl font-bold text-indigo-600">${eskulDiikuti.length}</p>
+                        <p class="text-gray-500 mt-2">Eskul Diikuti</p>
+                    </div>
+                    <div class="bg-white p-6 rounded-lg shadow text-center">
+                        <p class="text-4xl font-bold text-green-600">95%</p>
+                        <p class="text-gray-500 mt-2">Tingkat Kehadiran</p>
+                    </div>
+                    <div class="bg-white p-6 rounded-lg shadow text-center">
+                         <p class="text-4xl font-bold text-yellow-600">3</p>
+                        <p class="text-gray-500 mt-2">Prestasi Tercatat</p>
+                    </div>
+                </div>
+                 <div class="mt-8 bg-white p-6 rounded-lg shadow">
+                    <h2 class="text-xl font-semibold mb-4">Pengumuman Terbaru</h2>
+                    ${renderPengumuman(true, 3)}
+                </div>
+             `;
+        };
+        
+        const renderInfoEskulSiswa = () => `
+            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+                ${dataEskul.map(e => {
+                    const isFull = e.terdaftar >= e.kuota;
+                    const isRegistered = dataSiswa.find(s => s.id === currentUser.id).eskul.includes(e.id);
+                    let buttonHtml = '';
+                    if (isRegistered) {
+                        buttonHtml = `<button disabled class="w-full mt-4 bg-gray-400 text-white font-semibold py-2 px-4 rounded-md cursor-not-allowed">Terdaftar</button>`;
+                    } else if (isFull) {
+                        buttonHtml = `<button disabled class="w-full mt-4 bg-red-400 text-white font-semibold py-2 px-4 rounded-md cursor-not-allowed">Penuh</button>`;
+                    } else {
+                        buttonHtml = `<button class="btn-daftar w-full mt-4 bg-indigo-600 hover:bg-indigo-700 text-white font-semibold py-2 px-4 rounded-md transition duration-300" data-eskul-id="${e.id}" data-eskul-nama="${e.nama}">Daftar Sekarang</button>`;
+                    }
+
+                    return `
+                    <div class="bg-white rounded-lg shadow overflow-hidden flex flex-col">
+                        <img src="${e.img}" alt="${e.nama}" class="w-full h-48 object-cover">
+                        <div class="p-4 flex flex-col flex-grow">
+                            <h3 class="text-xl font-bold">${e.nama}</h3>
+                            <p class="text-sm text-gray-500 mt-1">Pembina: ${e.pembina}</p>
+                            <p class="text-gray-700 mt-2 flex-grow">${e.deskripsi}</p>
+                            <div class="mt-4 text-sm space-y-2">
+                                <div class="flex items-center"><i data-lucide="map-pin" class="mr-2 h-4 w-4 text-gray-500"></i> ${e.lokasi}</div>
+                                <div class="flex items-center"><i data-lucide="calendar" class="mr-2 h-4 w-4 text-gray-500"></i> ${e.jadwal}</div>
+                                <div class="flex items-center"><i data-lucide="users" class="mr-2 h-4 w-4 text-gray-500"></i> Kuota: ${e.terdaftar}/${e.kuota}</div>
+                            </div>
+                            ${buttonHtml}
+                        </div>
+                    </div>
+                `}).join('')}
+            </div>
+        `;
+        
+        const renderEskulSaya = () => {
+            const eskulDiikuti = dataSiswa.find(s => s.id === currentUser.id).eskul.map(id => dataEskul.find(e => e.id === id));
+            if (eskulDiikuti.length === 0) {
+                return `<div class="bg-white p-6 rounded-lg shadow text-center">
+                    <p class="text-gray-600">Kamu belum terdaftar di ekstrakurikuler manapun.</p>
+                    <button class="mt-4 bg-indigo-600 text-white px-4 py-2 rounded-md hover:bg-indigo-700" onclick="switchPage('info-eskul')">Lihat Pilihan Eskul</button>
+                </div>`;
+            }
+            return `
+                <div class="space-y-6">
+                ${eskulDiikuti.map(e => `
+                    <div class="bg-white p-6 rounded-lg shadow">
+                        <h3 class="text-2xl font-bold mb-2">${e.nama}</h3>
+                        <div class="grid grid-cols-1 md:grid-cols-2 gap-4 text-gray-600">
+                             <p><strong class="font-medium text-gray-800">Pembina:</strong> ${e.pembina}</p>
+                             <p><strong class="font-medium text-gray-800">Lokasi:</strong> ${e.lokasi}</p>
+                             <p><strong class="font-medium text-gray-800">Jadwal:</strong> ${e.jadwal}</p>
+                        </div>
+                        <div class="mt-6">
+                            <h4 class="font-semibold text-lg mb-2">Riwayat Kehadiran Anda</h4>
+                            <ul class="list-disc list-inside">
+                                <li>01 Agustus 2025: Hadir</li>
+                                <li>03 Agustus 2025: Hadir</li>
+                                <li>08 Agustus 2025: <span class="text-red-500">Alpha</span></li>
+                                <li>10 Agustus 2025: Hadir</li>
+                            </ul>
+                        </div>
+                         <div class="mt-6">
+                            <h4 class="font-semibold text-lg mb-2">Prestasi & Aktivitas</h4>
+                            <ul class="list-disc list-inside">
+                                <li>Juara 3 Turnamen Antar Kelas (Tim)</li>
+                                <li>Pemain Paling Sportif Bulan Juli</li>
+                            </ul>
+                        </div>
+                    </div>
+                `).join('')}
+                </div>
+            `;
+        };
+
+        // KONTEN HALAMAN PEMBINA
+        const renderDasborPembina = () => {
+             const eskulDibina = dataEskul.find(e => e.pembina === currentUser.nama);
+             if (!eskulDibina) return `<div class="bg-white p-6 rounded-lg shadow">Anda belum ditugaskan untuk membina eskul manapun.</div>`;
+             
+             return `
+                <div class="bg-white p-6 rounded-lg shadow mb-6">
+                    <h2 class="text-2xl font-bold">Dasbor Eskul ${eskulDibina.nama}</h2>
+                    <p class="text-gray-600">Dikelola oleh ${currentUser.nama}.</p>
+                </div>
+                <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+                    <div class="bg-white p-6 rounded-lg shadow text-center">
+                        <p class="text-4xl font-bold text-indigo-600">${eskulDibina.terdaftar}</p>
+                        <p class="text-gray-500 mt-2">Anggota Terdaftar</p>
+                    </div>
+                    <div class="bg-white p-6 rounded-lg shadow text-center">
+                        <p class="text-4xl font-bold text-green-600">92%</p>
+                        <p class="text-gray-500 mt-2">Rata-rata Kehadiran</p>
+                    </div>
+                    <div class="bg-white p-6 rounded-lg shadow text-center">
+                         <p class="text-4xl font-bold text-blue-600">5</p>
+                        <p class="text-gray-500 mt-2">Prestasi Tim</p>
+                    </div>
+                </div>
+                <div class="mt-8 bg-white p-6 rounded-lg shadow">
+                    <h3 class="text-xl font-semibold mb-2">Jadwal Mendatang</h3>
+                    <p class="text-gray-700">${eskulDibina.jadwal}</p>
+                    <p class="text-gray-500 text-sm mt-1">Agenda: Latihan Tanding Persahabatan</p>
+                    <button class="mt-4 bg-blue-500 text-white px-4 py-2 rounded hover:bg-blue-600" onclick="switchPage('absensi')">Mulai Absensi</button>
+                </div>
+             `
+        };
+        
+        const renderAbsensiPembina = () => {
+            const eskulDibina = dataEskul.find(e => e.pembina === currentUser.nama);
+            if (!eskulDibina) return `<div class="bg-white p-6 rounded-lg shadow">Anda belum ditugaskan untuk membina eskul manapun.</div>`;
+
+            const anggota = dataSiswa.filter(s => s.eskul.includes(eskulDibina.id));
+
+            return `
+            <div class="bg-white p-6 rounded-lg shadow">
+                <h2 class="text-xl font-semibold mb-4">Absensi Eskul ${eskulDibina.nama} - ${new Date().toLocaleDateString('id-ID', { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' })}</h2>
+                <div class="overflow-x-auto">
+                    <table class="w-full text-left">
+                        <thead class="bg-gray-50">
+                            <tr>
+                                <th class="p-3 font-medium">Nama Siswa</th>
+                                <th class="p-3 font-medium">Kelas</th>
+                                <th class="p-3 font-medium text-center">Status Kehadiran</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            ${anggota.map(s => `
+                                <tr class="border-b">
+                                    <td class="p-3">${s.nama}</td>
+                                    <td class="p-3">${s.kelas}</td>
+                                    <td class="p-3">
+                                        <div class="flex justify-center space-x-2">
+                                            <button class="px-3 py-1 text-sm font-medium text-white bg-green-500 rounded hover:bg-green-600">Hadir</button>
+                                            <button class="px-3 py-1 text-sm font-medium text-white bg-yellow-500 rounded hover:bg-yellow-600">Izin</button>
+                                            <button class="px-3 py-1 text-sm font-medium text-white bg-orange-500 rounded hover:bg-orange-600">Sakit</button>
+                                            <button class="px-3 py-1 text-sm font-medium text-white bg-red-500 rounded hover:bg-red-600">Alpha</button>
+                                        </div>
+                                    </td>
+                                </tr>
+                            `).join('')}
+                        </tbody>
+                    </table>
+                </div>
+                <div class="mt-6 flex justify-end">
+                    <button class="bg-indigo-600 text-white px-6 py-2 rounded-md hover:bg-indigo-700">Simpan Absensi</button>
+                </div>
+            </div>
+            `;
+        }
+
+
+        // Fungsi utilitas & event listener
+        const showModal = (title, body) => {
+            modalTitle.textContent = title;
+            modalBody.innerHTML = body;
+            modal.classList.remove('hidden');
+        };
+        
+        const hideModal = () => {
+            modal.classList.add('hidden');
+        };
+
+        const switchPage = (pageId) => {
+            currentPage = pageId;
+            renderPage(pageId);
+        };
+        
+        const login = (role) => {
+            let userData;
+            switch(role) {
+                case 'admin': 
+                    userData = { id: 99, nama: 'Admin Sekolah', role: 'admin' };
+                    break;
+                case 'pembina': 
+                    userData = { id: 1001, ...dataPembina[0], role: 'pembina' };
+                    break;
+                case 'siswa':
+                default:
+                    userData = { ...dataSiswa[0], role: 'siswa' };
+                    break;
+            }
+            currentUser = userData;
+
+            loginPage.classList.add('hidden');
+            appContainer.classList.remove('hidden');
+
+            userNameDisplay.textContent = currentUser.nama;
+            userRoleDisplay.textContent = currentUser.role.charAt(0).toUpperCase() + currentUser.role.slice(1);
+
+            renderSidebar(role);
+            const defaultPage = menuConfig[role][0].id;
+            switchPage(defaultPage);
+        };
+
+        const logout = () => {
+            currentUser = null;
+            appContainer.classList.add('hidden');
+            loginPage.classList.remove('hidden');
+        };
+
+        const addPageEventListeners = () => {
+            // Event listener untuk tombol daftar eskul
+            document.querySelectorAll('.btn-daftar').forEach(button => {
+                button.addEventListener('click', (e) => {
+                    const eskulId = e.target.dataset.eskulId;
+                    const eskulNama = e.target.dataset.eskulNama;
+                    showModal(
+                        'Konfirmasi Pendaftaran',
+                        `<p>Apakah Anda yakin ingin mendaftar di ekstrakurikuler <strong>${eskulNama}</strong>?</p>
+                         <div class="flex justify-end mt-4">
+                            <button id="modal-confirm-daftar" class="bg-indigo-600 text-white px-4 py-2 rounded mr-2">Ya, Daftar</button>
+                            <button id="modal-cancel" class="bg-gray-300 text-gray-800 px-4 py-2 rounded">Batal</button>
+                         </div>`
+                    );
+                    document.getElementById('modal-cancel').onclick = hideModal;
+                    document.getElementById('modal-confirm-daftar').onclick = () => {
+                        // Logika pendaftaran
+                        const eskul = dataEskul.find(e => e.id == eskulId);
+                        eskul.terdaftar++;
+                        dataSiswa.find(s => s.id === currentUser.id).eskul.push(parseInt(eskulId));
+                        hideModal();
+                        switchPage('info-eskul'); // Refresh halaman
+                    };
+                });
+            });
+        };
+
+        // Event Listener Utama
+        loginBtn.addEventListener('click', () => {
+            login(roleSelector.value);
+        });
+
+        logoutBtn.addEventListener('click', logout);
+        modalClose.addEventListener('click', hideModal);
+        modal.addEventListener('click', (e) => {
+            if (e.target === modal) hideModal(); // Tutup jika klik di luar konten
+        });
+        
+        document.addEventListener('DOMContentLoaded', () => {
+            lucide.createIcons();
+        });
+
+    </script>
+</body>
+</html>
